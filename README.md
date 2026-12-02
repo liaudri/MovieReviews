@@ -23,7 +23,7 @@ Passwords are hashed with bcrypt. Tokens expire after one hour. Roles are `user`
 - `GET /api/movies/:movieId` is public and includes a note that optional movie details may be unavailable.
 - `POST /api/movies`, `PATCH /api/movies/:movieId`, and `DELETE /api/movies/:movieId` require an admin token.
 
-Movie title, year, and genre are required. Director, actors, and description are optional. Genres: Action, Adventure, Animation, Comedy, Crime, Documentary, Drama, Fantasy, Horror, Mystery, Romance, Sci-Fi, Thriller, Western. The genre dropdown will be documented in Swagger in the documentation step.
+Movie title, year, and genre are required. Director, actors, and description are optional. Genres: Action, Adventure, Animation, Comedy, Crime, Documentary, Drama, Fantasy, Horror, Mystery, Romance, Sci-Fi, Thriller, Western.
 
 ## Reviews
 
@@ -32,11 +32,17 @@ Movie title, year, and genre are required. Director, actors, and description are
 - `PATCH /api/reviews/:reviewId` and `DELETE /api/reviews/:reviewId` require the review author or an admin.
 - Movie details include `reviewCount` and `averageRating` (null when there are no reviews). Deleting a movie deletes its reviews.
 
+## API documentation
+
+- Open Swagger UI at `GET /api-docs`.
+- The OpenAPI JSON document is available at `GET /api-docs.json`.
+- In Swagger UI, use **Authorize** with a login or registration JWT to try protected endpoints. The movie genre filter is an enum dropdown.
+
 ## Initial admin
 
 Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env` (admin password must be at least 12 characters), then run `npm run seed:admin`. The script creates an admin once and refuses to promote an existing regular account.
 
 ## Tests and build
 
-- `npm test` runs the auth, movie, and review API tests against an in-memory MongoDB.
+- `npm test` runs validation unit tests and auth, movie, review, and Swagger API/integration tests. Database tests use an in-memory MongoDB.
 - `npm run build` type-checks and compiles the TypeScript source.
