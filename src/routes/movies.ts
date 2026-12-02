@@ -31,7 +31,7 @@ router.get('/:movieId', async (request, response) => {
     return;
   }
 
-  response.json({ movie: serializeMovie(movie), notice: detailsNotice });
+  response.json({ movie: serializeMovie(movie.movie), reviewCount: movie.reviewCount, averageRating: movie.averageRating, notice: detailsNotice });
 });
 
 router.post('/', authenticate, requireRole('admin'), async (request, response) => {

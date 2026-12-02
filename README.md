@@ -25,7 +25,12 @@ Passwords are hashed with bcrypt. Tokens expire after one hour. Roles are `user`
 
 Movie title, year, and genre are required. Director, actors, and description are optional. Genres: Action, Adventure, Animation, Comedy, Crime, Documentary, Drama, Fantasy, Horror, Mystery, Romance, Sci-Fi, Thriller, Western. The genre dropdown will be documented in Swagger in the documentation step.
 
-Review counts and average ratings will be added when the review feature is implemented.
+## Reviews
+
+- `GET /api/movies/:movieId/reviews` lists reviews publicly.
+- `POST /api/movies/:movieId/reviews` requires a logged-in user and accepts `{ "rating": 1, "text": "..." }` (rating is a whole number from 1 to 10). Each user may review a movie once.
+- `PATCH /api/reviews/:reviewId` and `DELETE /api/reviews/:reviewId` require the review author or an admin.
+- Movie details include `reviewCount` and `averageRating` (null when there are no reviews). Deleting a movie deletes its reviews.
 
 ## Initial admin
 
@@ -33,5 +38,5 @@ Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env` (admin password 
 
 ## Tests and build
 
-- `npm test` runs the auth and movie API tests.
+- `npm test` runs the auth, movie, and review API tests against an in-memory MongoDB.
 - `npm run build` type-checks and compiles the TypeScript source.
