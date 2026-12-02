@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Movie } from '../models/Movie.js';
+import { Review } from '../models/Review.js';
 import type { CreateMovieInput, MovieFilters, UpdateMovieInput } from '../validation/movieSchemas.js';
 
 function literalPattern(value: string): RegExp {
@@ -22,7 +23,10 @@ export async function listMovies(filters: MovieFilters) {
 
 export async function getMovieById(id: string) {
   if (!mongoose.isValidObjectId(id)) return null;
-  return Movie.findById(id).exec();
+  const movie = await Movie.findById(id).exec();
+  if (!movie) return null;
+  const [summary] = await Review.aggregate([{ $match: { movie: movie._id } }, { $group: { _id: null, reviewCount: { $sum: 1 }, averageRating: { $avg: '$rating' } } }]);
+  return { movie, reviewCount: summary?.reviewCount ?? 0, averageRating: summary ? Math.round(summary.averageRating * 100) / 100 : null };
 }
 
 export async function createMovie(input: CreateMovieInput, creatorId: string) {
@@ -37,6 +41,7 @@ export async function updateMovie(id: string, input: UpdateMovieInput) {
 
 export async function deleteMovie(id: string) {
   if (!mongoose.isValidObjectId(id)) return { kind: 'invalid-id' as const, deleted: false };
+  await Review.deleteMany({ movie: id });
   const result = await Movie.deleteOne({ _id: id }).exec();
   return { kind: 'valid-id' as const, deleted: result.deletedCount > 0 };
 }
