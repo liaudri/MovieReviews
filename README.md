@@ -17,11 +17,21 @@ REST API for movies, reviews, and user accounts, built with Express, TypeScript,
 
 Passwords are hashed with bcrypt. Tokens expire after one hour. Roles are `user` and `admin`; public registration cannot assign the admin role. The auth middleware exports `authenticate`, `requireRole`, and `requireOwnerOrAdmin` for later routes.
 
+## Movies
+
+- `GET /api/movies` is public. Optional query filters are `title`, `year`, `genre`, `director`, `actor`, and `description`; filters can be combined. Text filters match partial values without case sensitivity. `year` is an exact year and `genre` must be from the fixed list below.
+- `GET /api/movies/:movieId` is public and includes a note that optional movie details may be unavailable.
+- `POST /api/movies`, `PATCH /api/movies/:movieId`, and `DELETE /api/movies/:movieId` require an admin token.
+
+Movie title, year, and genre are required. Director, actors, and description are optional. Genres: Action, Adventure, Animation, Comedy, Crime, Documentary, Drama, Fantasy, Horror, Mystery, Romance, Sci-Fi, Thriller, Western. The genre dropdown will be documented in Swagger in the documentation step.
+
+Review counts and average ratings will be added when the review feature is implemented.
+
 ## Initial admin
 
 Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env` (admin password must be at least 12 characters), then run `npm run seed:admin`. The script creates an admin once and refuses to promote an existing regular account.
 
 ## Tests and build
 
-- `npm test` runs the auth middleware tests.
+- `npm test` runs the auth and movie API tests.
 - `npm run build` type-checks and compiles the TypeScript source.
